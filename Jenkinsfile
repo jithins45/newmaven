@@ -14,28 +14,26 @@ pipeline {
             }
         }
 
-        stage('Application Build') {
-            steps {
-                echo 'Building Java application...'
-                sh 'mvn clean package'
-            }
-        }
+        
+stage('Application Build') {
+    steps {
+        echo 'Building Java application...'
+        bat 'mvn clean package'
+    }
+}
 
-        stage('Docker Image Build') {
-            steps {
-                echo 'Building Docker image...'
-                sh 'docker build -t $DOCKER_IMAGE:$IMAGE_TAG .'
-            }
-        }
+stage('Docker Image Build') {
+    steps {
+        echo 'Building Docker image...'
+        bat 'docker build -t newmaven:1.0 .'
+    }
+}
 
-        stage('Docker Image Tagging') {
-            steps {
-                sh '''
-                    docker tag $DOCKER_IMAGE:$IMAGE_TAG \
-                        $DOCKER_IMAGE:latest
-                '''
-            }
-        }
+stage('Docker Image Verification') {
+    steps {
+        bat 'docker images'
+    }
+}
 
         stage('Push to Docker Hub') {
             steps {
