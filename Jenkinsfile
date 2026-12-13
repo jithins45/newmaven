@@ -1,42 +1,39 @@
-
 pipeline {
     agent any
 
-    tools {
-        jdk 'JDK 25'
-        maven 'Maven-3.10'
-    }
-
     environment {
-        DOCKER_IMAGE = 'jithins45/newmaven'
+        DOCKER_IMAGE = "jithins93809/newmaven"
         IMAGE_TAG = "build-${BUILD_NUMBER}"
     }
 
     stages {
-
         stage('Checkout') {
             steps {
-                echo 'Source code checked out from GitHub'
+                git branch: 'main',
+                    url: 'https://github.com/jithins45/newmaven.git'
             }
         }
 
         stage('Application Build') {
             steps {
                 echo 'Building Java application...'
-                bat 'mvn clean package'
+                sh 'mvn clean package'
             }
         }
 
         stage('Docker Image Build') {
             steps {
                 echo 'Building Docker image...'
-                bat 'docker build -t %DOCKER_IMAGE%:%IMAGE_TAG% .'
+                sh 'docker build -t $DOCKER_IMAGE:$IMAGE_TAG .'
             }
         }
 
         stage('Docker Image Tagging') {
             steps {
-                bat 'docker tag %DOCKER_IMAGE%:%IMAGE_TAG% %DOCKER_IMAGE%:latest'
+                sh '''
+                    docker tag $DOCKER_IMAGE:$IMAGE_TAG \
+                        $DOCKER_IMAGE:latest
+                '''
             }
         }
 
@@ -49,10 +46,11 @@ pipeline {
                         passwordVariable: 'DOCKER_PASSWORD'
                     )
                 ]) {
-                    bat '''
-                        echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
-                        docker push %DOCKER_IMAGE%:%IMAGE_TAG%
-                        docker push %DOCKER_IMAGE%:latest
+                    sh '''
+                        echo "$DOCKER_PASSWORD" |
+                            docker login -u "$DOCKER_USERNAME" --password-stdin
+                        docker push $DOCKER_IMAGE:$IMAGE_TAG
+                        docker push $DOCKER_IMAGE:latest
                         docker logout
                     '''
                 }
@@ -62,10 +60,10 @@ pipeline {
 
     post {
         success {
-            echo 'Maven build and Docker image pushed successfully!'
+            echo 'Docker image successfully pushed to Docker Hub!'
         }
         failure {
-            echo 'Pipeline failed. Check Console Output.'
+            echo 'Pipeline failed. Check the Jenkins console output.'
         }
     }
 }
