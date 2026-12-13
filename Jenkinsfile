@@ -50,10 +50,6 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        docker login -u "%DOCKER_USERNAME%" --password-stdin
-                    ''' 
-                    // Use a separate command to provide the password securely.
-                    bat '''
                         echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
                         docker push %DOCKER_IMAGE%:%IMAGE_TAG%
                         docker push %DOCKER_IMAGE%:latest
@@ -66,9 +62,8 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: Maven build and Docker image pushed to Docker Hub!'
+            echo 'Maven build and Docker image pushed successfully!'
         }
-
         failure {
             echo 'Pipeline failed. Check Console Output.'
         }
