@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = "dockerhub-username/jenkins-docker-demo"
+        DOCKER_IMAGE = "jithin93809/newmaven"
         IMAGE_TAG = "build-${BUILD_NUMBER}"
     }
 
@@ -10,7 +10,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/your-username/jenkins-docker-demo.git'
+                    url: 'https://github.com/jithins45/newmaven.git'
             }
         }
 
